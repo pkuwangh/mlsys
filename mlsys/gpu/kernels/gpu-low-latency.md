@@ -1,5 +1,19 @@
 # Low-Latency GPU Techniques
 
+- [Low-Latency GPU Techniques](#low-latency-gpu-techniques)
+  - [1. Start Independent Work Before Waiting](#1-start-independent-work-before-waiting)
+  - [2. Overlap Consecutive Kernels with PDL](#2-overlap-consecutive-kernels-with-pdl)
+  - [3. Consume Partial Results with Lamport Sync](#3-consume-partial-results-with-lamport-sync)
+  - [4. Use DSMEM for Cluster-Local Handoffs and Reductions](#4-use-dsmem-for-cluster-local-handoffs-and-reductions)
+  - [5. Extend the Prefetch Window with TMEM](#5-extend-the-prefetch-window-with-tmem)
+  - [6. Prefetch the Stable Part, Fill the Late Part Later](#6-prefetch-the-stable-part-fill-the-late-part-later)
+  - [7. Combine Small Independent MMAs](#7-combine-small-independent-mmas)
+  - [8. Claim Persistent Work Ahead of Compute](#8-claim-persistent-work-ahead-of-compute)
+  - [9. Keep Small Reductions Warp-Local](#9-keep-small-reductions-warp-local)
+  - [10. Remove Boundary Copies and Bookkeeping Launches](#10-remove-boundary-copies-and-bookkeeping-launches)
+  - [11. Pack Streamed Data and Manage Cache Residency](#11-pack-streamed-data-and-manage-cache-residency)
+
+
 Low latency is about shortening the dependency chain: start independent work
 early, hand off results at the smallest useful granularity, and avoid launches
 or copies that only move data between stages.
@@ -359,14 +373,3 @@ An evict-first hint can reduce interference with reusable activations or
 metadata; it does not bypass L2 or guarantee eviction. Do not apply it to data
 that neighboring CTAs will reuse. Packing may cost extra storage, and its
 one-time cost only pays off across enough executions.
-
-## What to Measure
-
-- End-to-end latency, not just the fastest isolated kernel.
-- Startup delay and the last-finishing CTA, not only steady-state throughput.
-- Actual overlap from device timestamps or traces; fewer barriers alone is not proof.
-- Registers, spills, SMEM/TMEM use, and residency after adding buffering or fusion.
-- Repeated execution with changing inputs, including scratch-state reuse.
-
-Use the same work and numerical contract for both variants, warm up compilation,
-and alternate measurement order to reduce clock and temperature bias.

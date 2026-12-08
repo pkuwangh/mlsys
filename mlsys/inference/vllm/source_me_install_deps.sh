@@ -50,14 +50,10 @@ export CCACHE_NOHASHDIR="true"
 export CCACHE_DIR="${CURR_DIR}/.ccache"
 
 # torch
-uv pip install "torch==2.13.0" "torchvision==0.28.0" --index-url https://download.pytorch.org/whl/cu132 || return 1
-# Note: stable cu132 index https://download.pytorch.org/whl/cu132/torchaudio/ does not have 2.11.0 release
-# Installing from pypi does not guarantee the correct CUDA version is used.
-# So use the nightly-build index
-uv pip install --pre "torchaudio>2.11.0.dev0,<=2.11.0" --index-url https://download.pytorch.org/whl/nightly/cu132 || return 1
+uv pip install torch==2.14.0 torchaudio==2.11.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132 || return 1
 
 # other deps
-uv pip install "av==18.1.0" "openai==3.16.2" "setuptools-scm==10.2.1"
+uv pip install "av==18.1.1" "openai==3.16.2" "setuptools-scm==10.2.1"
 
 python "${CURR_DIR}/check_cuda.py"
 

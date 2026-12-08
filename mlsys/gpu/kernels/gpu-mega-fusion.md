@@ -5,9 +5,9 @@
     - [RMSNorm + QKV + RoPE + Attention](#rmsnorm--qkv--rope--attention)
     - [Output Projection + Bias + Residual](#output-projection--bias--residual)
     - [MoE: Router and Expert Tail](#moe-router-and-expert-tail)
-      - [Router:\*\* one eight-CTA split-K cluster. Norm warps build resident SMEM](#router-one-eight-cta-split-k-cluster-norm-warps-build-resident-smem)
-  - [4. Final RMSNorm + LM Head](#4-final-rmsnorm--lm-head)
-  - [5. Sampling and Cross-Layer Execution](#5-sampling-and-cross-layer-execution)
+      - [MoE Router](#moe-router)
+      - [Fused Expert](#fused-expert)
+  - [Final RMSNorm + LM Head](#final-rmsnorm--lm-head)
 
 ## GPT-OSS BS1 Decode
 
