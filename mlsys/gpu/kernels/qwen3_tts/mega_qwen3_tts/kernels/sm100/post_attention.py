@@ -205,6 +205,13 @@ def gemm(
             load_accumulator(acc, tmem, tid - 128, N)
         p.barrier_cta_sync()
 
+    if cutlass.const_expr(MODE != "down"):
+        if tid == 0:
+            p.mbarrier_inval(mma_done)
+            p.mbarrier_inval(bars)
+            if cutlass.const_expr(MODE == "output"):
+                p.mbarrier_inval(bars.subview(1))
+
     iket.range_pop()
 
 

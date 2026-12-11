@@ -2979,6 +2979,20 @@ def _check_benchmark_convolution(actual: torch.Tensor, expected: torch.Tensor, p
     torch.testing.assert_close(actual, expected, atol=atol, rtol=rtol)
 
 
+def _assert_activation_nrmse(actual: torch.Tensor, expected: torch.Tensor) -> None:
+    """Bound aggregate BF16 drift with chunked FP32 conversion and FP64 sums."""
+    actual, expected = actual.view(-1), expected.view(-1)
+    error_sq = torch.zeros((), device=actual.device, dtype=torch.float64)
+    reference_sq = torch.zeros_like(error_sq)
+    for start in range(0, actual.numel(), 1 << 20):
+        a = actual[start : start + (1 << 20)].float()
+        e = expected[start : start + (1 << 20)].float()
+        error_sq += (a - e).square().sum(dtype=torch.float64)
+        reference_sq += e.square().sum(dtype=torch.float64)
+    nrmse = (error_sq / reference_sq.clamp_min(1e-24 * expected.numel())).sqrt()
+    assert nrmse <= 1e-3, f"BF16 activation NRMSE={nrmse.item():.6g} > 1e-3"
+
+
 @torch.inference_mode()
 def _benchmark_conv(cfg: ConvConfig, history: int, spatial: bool, *, residual_bias: bool | None = None) -> None:
     """Time one production callsite; release its large buffers before the next."""
@@ -3071,6 +3085,14 @@ def _benchmark_conv(cfg: ConvConfig, history: int, spatial: bool, *, residual_bi
                 torch.testing.assert_close(
                     actual.residual, expected.residual, atol=fusion_tolerance, rtol=fusion_tolerance
                 )
+            if cfg.precision == "bf16":
+                # Native convolution can differ by one BF16 ULP, amplified by
+                # successive post-op rounding. Keep the same-convolution checks above exact.
+                expected = reference()
+                torch.testing.assert_close(actual.padded, expected.padded, atol=0.02, rtol=0.03)
+                torch.testing.assert_close(actual.cache, expected.cache, atol=0.02, rtol=0.03)
+                _assert_activation_nrmse(actual.padded, expected.padded)
+                _assert_activation_nrmse(actual.cache, expected.cache)
             del actual, expected
             operation = "conv + residual + norm/SiLU/prep" if with_residual else "conv + norm/SiLU/prep"
             torch_results.append(measure(operation, reference, fused))

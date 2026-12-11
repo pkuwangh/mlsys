@@ -192,6 +192,12 @@ def gemm(
                         p.store_ext(epoch.ir_value(), epochs.iterator.raw_ptr() + 96 + cluster, order="volatile")
         p.barrier_cta_sync()
 
+    if cutlass.const_expr(MODE != "down"):
+        if tid == 0:
+            p.mbarrier_inval(bars)
+            if cutlass.const_expr(MODE == "output"):
+                p.mbarrier_inval(bars.subview(1))
+
     iket.range_pop()
 
 

@@ -210,6 +210,10 @@ def project(
             if tid == 128:
                 p.mbarrier_arrive(free.subview(buffer))
     p.barrier_cta_sync()
+    if tid == 0:
+        for buffer in cutlass.range_constexpr(2):
+            p.mbarrier_inval(bar.subview(buffer))
+            p.mbarrier_inval(free.subview(buffer))
     iket.range_pop()
 
 

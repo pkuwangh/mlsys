@@ -221,11 +221,17 @@ def project(
 
                 iket.range_pop()
 
-            wait_barrier(free.subview((stages - 1) % 2), ((stages - 1) // 2 + 1) & 1)
+            for buffer in cutlass.range_constexpr(2):
+                final_phase = ((stages + 1 - buffer) // 2) & 1
+                wait_barrier(free.subview(buffer), final_phase)
         p.barrier_cta_sync(barrier_id=2, thread_count=128)
         p.tcgen05_fence(p.Tcgen05Fence.AFTER_THREAD_SYNC)
         load_accumulator(acc, tmem, N)
     p.barrier_cta_sync()
+    if tid == 0:
+        for buffer in cutlass.range_constexpr(2):
+            p.mbarrier_inval(bar.subview(buffer))
+            p.mbarrier_inval(free.subview(buffer))
     iket.range_pop()
 
 
