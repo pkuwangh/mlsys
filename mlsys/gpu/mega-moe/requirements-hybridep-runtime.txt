@@ -1,0 +1,16 @@
+# Install with --no-deps into a --system-site-packages venv over mlsys-gpu.
+# Build transformer-engine-torch==2.19.0 separately with build_te.py.
+transformer-engine==2.19.0
+transformer-engine-cu13==2.19.0
+nvidia-cublas==13.6.3.23
+nvidia-cudnn-cu13==9.26.1.1
+einops==0.8.2
+nvdlfw-inspect==0.2.2
+onnx==1.23.2
+onnxscript==0.7.2
+onnx-ir==1.2.0
+ml-dtypes==0.7.0
+pydantic==2.14.4
+pydantic-core==2.50.5
+annotated-types==0.8.0
+typing-inspection==0.4.5

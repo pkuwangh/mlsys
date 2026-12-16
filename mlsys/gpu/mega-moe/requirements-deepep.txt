@@ -1,0 +1,2 @@
+# Base: mlsys-gpu; reuse TE from .venv-hybridep.
+nvidia-nccl-cu13==2.32.7
